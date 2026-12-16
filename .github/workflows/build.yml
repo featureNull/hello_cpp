@@ -1,0 +1,40 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: cmake --preset debug
+      - run: cmake --build --preset debug
+      - run: ctest --preset debug
+
+  asan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      # The demo contains intentional bugs, so only the clean code is sanitized.
+      - run: cmake --preset asan -DHELLO_CPP_VULNERABLE_DEMO=OFF
+      - run: cmake --build --preset asan
+      - run: ctest --preset asan
+
+  clang-format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check formatting
+        run: |
+          find src tests demo \( -name '*.cpp' -o -name '*.hpp' -o -name '*.c' \) -print0 \
+            | xargs -0 clang-format --dry-run --Werror

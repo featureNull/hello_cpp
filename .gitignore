@@ -1,0 +1,3 @@
+build/
+codeql-db/
+*.sarif
