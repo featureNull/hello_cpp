@@ -7,6 +7,7 @@ Kleines C++20-Testprojekt, um [GitHub CodeQL](https://codeql.github.com/) auszup
 - `src/` – Bibliothek `hello_lib` (`greet()`) und Executable `hello_cpp`
 - `tests/` – einfacher Test mit `assert`/CTest
 - `demo/vulnerable/` – Target `vulnerable_demo` (siehe Warnung unten)
+- `demo/showcase/` – größeres Multi-Datei-Beispiel mit vielen absichtlichen Funden (siehe dessen README)
 - `codeql/` – eigene CodeQL-Query (`NoStrcpy.ql`)
 - `.github/workflows/` – CI (`build.yml`) und CodeQL-Analyse (`codeql.yml`)
 

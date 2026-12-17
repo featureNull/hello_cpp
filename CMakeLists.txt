@@ -7,6 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(HELLO_CPP_VULNERABLE_DEMO "Build the intentionally vulnerable CodeQL demo" ON)
+option(HELLO_CPP_SHOWCASE "Build the intentionally vulnerable multi-file showcase" ON)
 
 add_library(hello_lib src/greeter.cpp)
 target_include_directories(hello_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -29,6 +30,10 @@ add_subdirectory(tests)
 
 if(HELLO_CPP_VULNERABLE_DEMO)
     add_subdirectory(demo/vulnerable)
+endif()
+
+if(HELLO_CPP_SHOWCASE)
+    add_subdirectory(demo/showcase)
 endif()
 
 # Only the clean library and executable are installed; the demo never is.
