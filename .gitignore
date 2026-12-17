@@ -1,3 +1,5 @@
 build/
-codeql-db/
-*.sarif
+vcpkg_installed/
+out/
+.vs/
+CMakeUserPresets.json

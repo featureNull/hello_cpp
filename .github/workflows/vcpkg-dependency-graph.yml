@@ -1,0 +1,30 @@
+# EXPERIMENTAL: vcpkg's dependency graph submission is an experimental feature.
+name: vcpkg dependency graph
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  submit:
+    runs-on: windows-latest
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}\vcpkg
+      VCPKG_FEATURE_FLAGS: dependencygraph
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Bootstrap vcpkg
+        shell: pwsh
+        run: |
+          git clone https://github.com/microsoft/vcpkg.git $env:VCPKG_ROOT
+          & "$env:VCPKG_ROOT\bootstrap-vcpkg.bat" -disableMetrics
+
+      # Installing from the manifest reports the resolved dependencies to the dependency graph.
+      - name: vcpkg install (manifest mode)
+        run: ${{ env.VCPKG_ROOT }}\vcpkg.exe install --triplet x64-windows

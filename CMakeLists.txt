@@ -1,40 +1,49 @@
 cmake_minimum_required(VERSION 3.21)
-project(hello_cpp VERSION 0.1.0 LANGUAGES CXX C)
+project(insecure_grpc_demo LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-option(HELLO_CPP_VULNERABLE_DEMO "Build the intentionally vulnerable CodeQL demo" ON)
-option(HELLO_CPP_SHOWCASE "Build the intentionally vulnerable multi-file showcase" ON)
+find_package(Protobuf CONFIG REQUIRED)
+find_package(gRPC CONFIG REQUIRED)
 
-add_library(hello_lib src/greeter.cpp)
-target_include_directories(hello_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+# Generated protobuf/gRPC code
+add_library(message_proto STATIC proto/message.proto)
+target_link_libraries(message_proto PUBLIC gRPC::grpc++ protobuf::libprotobuf)
+target_include_directories(message_proto PUBLIC ${CMAKE_CURRENT_BINARY_DIR}/generated)
+file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/generated)
+protobuf_generate(
+	TARGET message_proto
+	LANGUAGE cpp
+	IMPORT_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/proto
+	PROTOC_OUT_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
+protobuf_generate(
+	TARGET message_proto
+	LANGUAGE grpc
+	GENERATE_EXTENSIONS .grpc.pb.h .grpc.pb.cc
+	PLUGIN "protoc-gen-grpc=$<TARGET_FILE:gRPC::grpc_cpp_plugin>"
+	IMPORT_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/proto
+	PROTOC_OUT_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
+
+# Shared code (intentionally vulnerable)
+add_library(common STATIC
+	src/common/auth.cpp
+	src/common/file_ops.cpp
+	src/common/logger.cpp
+	src/common/message_store.cpp
+	src/common/parser.cpp)
+target_include_directories(common PUBLIC src/common)
+
+add_executable(receiver src/receiver/main_receiver.cpp src/receiver/message_service.cpp)
+target_link_libraries(receiver PRIVATE common message_proto)
+
+add_executable(sender src/sender/main_sender.cpp)
+target_link_libraries(sender PRIVATE common message_proto)
+
 if(MSVC)
-    target_compile_options(hello_lib PRIVATE /W4)
-else()
-    target_compile_options(hello_lib PRIVATE -Wall -Wextra -Wpedantic)
+	foreach(t common receiver sender message_proto)
+		target_compile_definitions(${t} PRIVATE _CRT_SECURE_NO_WARNINGS _WIN32_WINNT=0x0A00)
+		target_compile_options(${t} PRIVATE /W3)
+	endforeach()
 endif()
-
-add_executable(hello_cpp src/main.cpp)
-target_link_libraries(hello_cpp PRIVATE hello_lib)
-if(MSVC)
-    target_compile_options(hello_cpp PRIVATE /W4)
-else()
-    target_compile_options(hello_cpp PRIVATE -Wall -Wextra -Wpedantic)
-endif()
-
-enable_testing()
-add_subdirectory(tests)
-
-if(HELLO_CPP_VULNERABLE_DEMO)
-    add_subdirectory(demo/vulnerable)
-endif()
-
-if(HELLO_CPP_SHOWCASE)
-    add_subdirectory(demo/showcase)
-endif()
-
-# Only the clean library and executable are installed; the demo never is.
-install(TARGETS hello_cpp RUNTIME DESTINATION bin)

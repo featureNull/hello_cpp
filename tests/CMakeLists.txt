@@ -1,8 +1,0 @@
-add_executable(greeter_test greeter_test.cpp)
-target_link_libraries(greeter_test PRIVATE hello_lib)
-if(MSVC)
-    target_compile_options(greeter_test PRIVATE /W4)
-else()
-    target_compile_options(greeter_test PRIVATE -Wall -Wextra -Wpedantic)
-endif()
-add_test(NAME greeter_test COMMAND greeter_test)
