@@ -11,20 +11,19 @@ permissions:
 
 jobs:
   submit:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     env:
-      VCPKG_ROOT: ${{ github.workspace }}\vcpkg
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
       VCPKG_FEATURE_FLAGS: dependencygraph
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v7
 
       - name: Bootstrap vcpkg
-        shell: pwsh
         run: |
-          git clone https://github.com/microsoft/vcpkg.git $env:VCPKG_ROOT
-          & "$env:VCPKG_ROOT\bootstrap-vcpkg.bat" -disableMetrics
+          git clone https://github.com/microsoft/vcpkg.git "$VCPKG_ROOT"
+          "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
 
       # Installing from the manifest reports the resolved dependencies to the dependency graph.
       - name: vcpkg install (manifest mode)
-        run: ${{ env.VCPKG_ROOT }}\vcpkg.exe install --triplet x64-windows
+        run: $VCPKG_ROOT/vcpkg install --triplet x64-linux
