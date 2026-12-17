@@ -2,12 +2,15 @@
   "name": "insecure-grpc-demo",
   "version-string": "0.1.0",
   "description": "INTENTIONALLY VULNERABLE demo project for GitHub security features. Do not use in production.",
-  "builtin-baseline": "021ba042f230ba730a4385ae4bbda55107b8288d",
+  "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489",
   "dependencies": [
     "grpc",
     "protobuf"
   ],
   "overrides": [
-    { "name": "grpc", "version": "1.51.1" }
+    {
+      "name": "grpc",
+      "version": "1.51.1"
+    }
   ]
 }
