@@ -24,7 +24,7 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: ruff check --output-format=sarif --exit-zero -o ruff.sarif .
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: ruff.sarif
           category: ruff
@@ -58,7 +58,7 @@ jobs:
           python-version: "3.11"
       - run: pip install "bandit[sarif]"
       - run: bandit -r src -f sarif -o bandit.sarif --exit-zero
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: bandit.sarif
           category: bandit
