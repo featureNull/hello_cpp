@@ -1,0 +1,22 @@
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+extend-exclude = ["src/*_pb2*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["hello_pb2", "hello_pb2_grpc", "helpers", "server", "client"]
+
+[tool.mypy]
+mypy_path = "src"
+exclude = ["_pb2"]
+
+[[tool.mypy.overrides]]
+module = ["hello_pb2", "hello_pb2_grpc", "grpc", "grpc.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

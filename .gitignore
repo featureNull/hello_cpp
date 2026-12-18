@@ -1,5 +1,10 @@
-build/
-vcpkg_installed/
-out/
-.vs/
-CMakeUserPresets.json
+__pycache__/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.sarif
+
+# generated from proto/hello.proto
+src/*_pb2.py
+src/*_pb2_grpc.py
