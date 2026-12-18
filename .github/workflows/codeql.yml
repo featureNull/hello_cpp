@@ -30,6 +30,14 @@ jobs:
           key: vcpkg-bin-${{ runner.os }}-${{ hashFiles('vcpkg.json') }}
           restore-keys: vcpkg-bin-${{ runner.os }}-
 
+      # grpc 1.51.1 pins an old abseil that does not compile with GCC 13 (missing <cstdint>).
+      - name: Use GCC 11
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-11 g++-11
+          echo "CC=gcc-11" >> "$GITHUB_ENV"
+          echo "CXX=g++-11" >> "$GITHUB_ENV"
+
       # Full clone: the builtin-baseline and the grpc override need older vcpkg history.
       - name: Bootstrap vcpkg
         run: |
