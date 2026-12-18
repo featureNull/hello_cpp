@@ -1,6 +1,6 @@
 -r requirements.txt
 grpcio-tools==1.53.0
-setuptools<81
+setuptools<85
 pytest
 ruff
 mypy
